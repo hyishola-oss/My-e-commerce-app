@@ -5,7 +5,7 @@ import { fromMinor, toMinor } from '../utils/money.js';
 
 const MAX_QUANTITY = 100;
 
-const COUPON_MESSAGES = {
+export const COUPON_MESSAGES = {
   COUPON_INVALID: 'This coupon code is not valid',
   COUPON_NOT_STARTED: 'This coupon is not active yet',
   COUPON_EXPIRED: 'This coupon has expired',

@@ -23,3 +23,6 @@ export const loginLimiter = rateLimit({
   limit: 10,
   skipSuccessfulRequests: true,
 });
+
+// Creating orders and starting payments: generous for humans, tight for scripts.
+export const checkoutLimiter = rateLimit({ ...base, windowMs: 15 * 60 * 1000, limit: 40 });
