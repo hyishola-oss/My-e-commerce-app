@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* ---------- Design tokens: change the brand colour here and the whole site follows ---------- */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-200: #a7f3d0;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-800: #065f46;
+  --color-brand-900: #064e3b;
+  --color-ink: #0f172a;
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-slide-in: slide-in 0.25s ease-out;
+  @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes slide-in { from { transform: translateX(-100%); } to { transform: none; } }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white font-sans text-ink antialiased; }
+  /* A visible keyboard focus ring everywhere (accessibility). */
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-600; }
+  img { @apply max-w-full; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .skeleton { @apply animate-pulse rounded-md bg-slate-200; }
+  .card { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
+  .link { @apply font-medium text-brand-700 hover:text-brand-800 hover:underline; }
+}

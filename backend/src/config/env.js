@@ -6,6 +6,10 @@ import { z } from 'zod';
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
+  // Requests allowed per IP per 15 minutes across the whole API. Many customers on a mobile
+  // network can share ONE IP address, so keep this generous; the sensitive endpoints
+  // (login, register, checkout) have their own much stricter limits.
+  API_RATE_LIMIT: z.coerce.number().int().min(10).default(600),
   FRONTEND_URL: z.string().min(1, 'FRONTEND_URL is required (comma-separated origins)'),
   // People often paste ".../rest/v1/" from the Supabase dashboard. Keep only the base
   // address (https://xxxx.supabase.co) so the client can add its own paths.
