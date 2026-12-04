@@ -17,12 +17,24 @@ export const apiLimiter = rateLimit({
 // Register / forgot-password / reset-password / newsletter: strict, these can be abused.
 export const authLimiter = rateLimit({ ...base, windowMs: 15 * 60 * 1000, limit: 20 });
 
-// Login: only FAILED attempts count, which slows password guessing.
+// Login: only FAILED attempts count, which slows password guessing. The counter is kept per
+// IP *and* per email, so someone guessing ONE account's password gets locked out, while other
+// people who happen to share that IP address (common on mobile networks) are not affected.
 export const loginLimiter = rateLimit({
   ...base,
   windowMs: 15 * 60 * 1000,
   limit: 10,
   skipSuccessfulRequests: true,
+  keyGenerator: (req) => `${req.ip}|${String(req.body?.email ?? '').toLowerCase()}`,
+});
+
+// Changing a password or email asks for the current password: same idea, but counted per logged-in user.
+export const sensitiveActionLimiter = rateLimit({
+  ...base,
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => `user:${req.user?.id ?? req.ip}`,
 });
 
 // Creating orders and starting payments: generous for humans, tight for scripts.

@@ -76,7 +76,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="container-page -mt-6 sm:-mt-8">
+      <div className="container-page relative z-10 -mt-6 sm:-mt-8">
         <div className="card grid grid-cols-2 gap-4 p-5 lg:grid-cols-4">
           {perks.map(({ icon: Icon, title, text }) => (
             <div key={title} className="flex items-center gap-3">

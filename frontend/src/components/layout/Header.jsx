@@ -10,6 +10,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
 import { useWishlistStore } from '../../store/wishlistStore';
 import { toast } from '../../store/toastStore';
+import Overlay from '../ui/Overlay';
 import SearchBar from './SearchBar';
 
 const navClass = ({ isActive }) =>
@@ -96,7 +97,7 @@ export default function Header() {
   const categories = data?.categories ?? [];
 
   useEffect(() => { setMenuOpen(false); }, [location.pathname, location.search]);
-  useEffect(() => { document.body.style.overflow = menuOpen ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [menuOpen]);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -128,14 +129,13 @@ export default function Header() {
       </nav>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setMenuOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm animate-slide-in flex-col overflow-y-auto bg-white p-5 shadow-2xl">
+        <Overlay label="Menu" onClose={closeMenu}>
+          <div className="flex-1 overflow-y-auto p-5">
             <div className="mb-5 flex items-center justify-between">
               <span className="text-lg font-extrabold text-brand-800">{SITE.name}</span>
-              <button onClick={() => setMenuOpen(false)} aria-label="Close menu" className="rounded-lg p-2 hover:bg-slate-100"><X className="h-5 w-5" /></button>
+              <button onClick={closeMenu} aria-label="Close menu" className="rounded-lg p-2 hover:bg-slate-100"><X className="h-5 w-5" /></button>
             </div>
-            <SearchBar className="mb-5" onDone={() => setMenuOpen(false)} />
+            <SearchBar className="mb-5" onDone={closeMenu} />
             <div className="flex flex-col text-base font-medium">
               {[['/', 'Home'], ['/shop', 'Shop'], ['/categories', 'Categories'], ['/shop?onSale=true', 'Special offers'], ['/about', 'About Us'], ['/contact', 'Contact Us'], ['/wishlist', 'Wishlist'], ['/cart', 'Cart'], ['/account', 'My Account']].map(([to, label]) => (
                 <Link key={to} to={to} className="rounded-lg px-3 py-3 hover:bg-slate-50">{label}</Link>
@@ -148,7 +148,7 @@ export default function Header() {
               </div>
             )}
           </div>
-        </div>
+        </Overlay>
       )}
     </header>
   );

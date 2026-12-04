@@ -121,3 +121,47 @@ export const updateMe = asyncHandler(async (req, res) => {
 
   ok(res, { user: data });
 });
+
+// Confirm the person at the keyboard really knows the password (used before sensitive changes).
+async function assertCurrentPassword(email, password) {
+  const { error } = await createAnonClient().auth.signInWithPassword({ email, password });
+  if (error) {
+    if (error.status && error.status >= 500) throw error;
+    throw AppError.badRequest('That password is not correct', 'WRONG_PASSWORD');
+  }
+}
+
+// POST /api/auth/change-password  { currentPassword, newPassword }
+export const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.valid.body;
+  await assertCurrentPassword(req.user.email, currentPassword);
+  const { error } = await supabaseAdmin.auth.admin.updateUserById(req.user.id, { password: newPassword });
+  if (error) {
+    if (error.status && error.status < 500) throw AppError.badRequest(error.message, 'PASSWORD_UPDATE_FAILED');
+    throw error;
+  }
+  ok(res, { message: 'Your password has been changed.' });
+});
+
+// POST /api/auth/change-email  { email, password }
+// Supabase emails a confirmation link; the address only changes once it is clicked, and a
+// database trigger then copies the new address into profiles.email.
+export const changeEmail = asyncHandler(async (req, res) => {
+  const { email, password } = req.valid.body;
+  if (email === req.user.email) throw AppError.badRequest('That is already your email address', 'SAME_EMAIL');
+  await assertCurrentPassword(req.user.email, password);
+
+  const response = await fetch(
+    `${env.SUPABASE_URL}/auth/v1/user?redirect_to=${encodeURIComponent(`${frontendUrl}/account/profile`)}`,
+    {
+      method: 'PUT',
+      headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${req.user.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    }
+  );
+  if (!response.ok) {
+    if (response.status >= 500) throw new Error(`Supabase email change failed (${response.status})`);
+    throw AppError.badRequest("That email address can't be used", 'EMAIL_CHANGE_FAILED');
+  }
+  ok(res, { message: `We sent a confirmation link to ${email}. Your email changes once you click it.` });
+});

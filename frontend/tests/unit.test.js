@@ -80,3 +80,26 @@ describe('registration form rules', () => {
   });
   it('accepts a Nigerian number with spaces', () => expect(validateRegister({ ...ok, phone: '+234 801 234 5678' }).phone).toBeUndefined());
 });
+
+import { validateAddress } from '../src/components/forms/AddressForm';
+import { validateCustomer } from '../src/pages/Checkout';
+
+describe('checkout form rules', () => {
+  const good = { recipientName: 'Ada Obi', phone: '0801 234 5678', addressLine: '12 Allen Avenue', city: 'Ikeja', state: 'Lagos', postalCode: '', instructions: '' };
+  it('accepts a complete address', () => expect(validateAddress(good)).toEqual({}));
+  it('flags every missing piece', () => {
+    const e = validateAddress({ ...good, recipientName: '', phone: '12', addressLine: 'x', city: '', state: '' });
+    expect(Object.keys(e).sort()).toEqual(['addressLine', 'city', 'phone', 'recipientName', 'state']);
+  });
+  it('does not need a recipient at checkout (the customer details cover it)', () => {
+    expect(validateAddress({ ...good, recipientName: '', phone: '' }, { needRecipient: false })).toEqual({});
+  });
+  it('rejects a bad postal code but allows an empty one', () => {
+    expect(validateAddress({ ...good, postalCode: '!!' }).postalCode).toBeTruthy();
+    expect(validateAddress({ ...good, postalCode: '100001' }).postalCode).toBeUndefined();
+  });
+  it('validates the customer details step', () => {
+    expect(validateCustomer({ name: 'Ada Obi', email: 'ada@example.com', phone: '+234 801 234 5678' })).toEqual({});
+    expect(Object.keys(validateCustomer({ name: '', email: 'nope', phone: '1' })).sort()).toEqual(['email', 'name', 'phone']);
+  });
+});

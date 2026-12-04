@@ -35,3 +35,12 @@ export const updateMeSchema = z
     phone: phone.nullable().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'Provide at least one field to update' });
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Enter your current password').max(200),
+  newPassword: password,
+});
+export const changeEmailSchema = z.object({
+  email,
+  password: z.string().min(1, 'Enter your password to confirm').max(200),
+});

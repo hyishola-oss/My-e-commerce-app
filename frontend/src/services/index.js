@@ -6,6 +6,8 @@ export const authService = {
   logout: () => unwrap(api.post('/auth/logout')),
   me: () => unwrap(api.get('/auth/me')),
   updateMe: (body) => unwrap(api.patch('/auth/me', body)),
+  changePassword: (body) => unwrap(api.post('/auth/change-password', body)),
+  changeEmail: (body) => unwrap(api.post('/auth/change-email', body)),
   forgotPassword: (email) => unwrap(api.post('/auth/forgot-password', { email })),
   // The reset link gives a short-lived token; it is sent as the Bearer token for this one call.
   resetPassword: (password, token) =>
@@ -36,3 +38,30 @@ export const wishlistService = {
 
 export const deliveryService = { states: () => unwrap(api.get('/delivery/states')) };
 export const newsletterService = { subscribe: (email) => unwrap(api.post('/newsletter/subscribe', { email })) };
+
+export const orderService = {
+  create: (body) => unwrap(api.post('/orders', body)),
+  list: (params) => unwrap(api.get('/orders', { params })),
+  get: (id) => unwrap(api.get(`/orders/${id}`)),
+  track: (reference) => unwrap(api.get(`/orders/track/${encodeURIComponent(reference)}`)),
+  cancel: (id) => unwrap(api.post(`/orders/${id}/cancel`)),
+};
+
+export const paymentService = {
+  initialize: (orderId) => unwrap(api.post('/payments/initialize', { orderId })),
+  verify: (reference) => unwrap(api.post('/payments/verify', { reference })),
+};
+
+export const addressService = {
+  list: () => unwrap(api.get('/addresses')),
+  create: (body) => unwrap(api.post('/addresses', body)),
+  update: (id, body) => unwrap(api.put(`/addresses/${id}`, body)),
+  setDefault: (id) => unwrap(api.patch(`/addresses/${id}/default`)),
+  remove: (id) => unwrap(api.delete(`/addresses/${id}`)),
+};
+
+export const reviewService = {
+  list: (ref, params) => unwrap(api.get(`/products/${encodeURIComponent(ref)}/reviews`, { params })),
+  save: (ref, body) => unwrap(api.post(`/products/${encodeURIComponent(ref)}/reviews`, body)),
+  remove: (ref) => unwrap(api.delete(`/products/${encodeURIComponent(ref)}/reviews/mine`)),
+};

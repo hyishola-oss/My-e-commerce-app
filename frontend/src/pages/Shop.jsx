@@ -2,6 +2,7 @@ import { SlidersHorizontal, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button';
+import Overlay from '../components/ui/Overlay';
 import { EmptyState, ErrorBox } from '../components/ui/Feedback';
 import Pagination from '../components/ui/Pagination';
 import { ProductGrid } from '../components/product/ProductCard';
@@ -157,15 +158,12 @@ export default function Shop() {
       </div>
 
       {filtersOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
-          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setFiltersOpen(false)} />
-          <div className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 p-4"><span className="font-semibold">Filter products</span>
-              <button onClick={() => setFiltersOpen(false)} aria-label="Close filters" className="rounded-lg p-2 hover:bg-slate-100"><X className="h-5 w-5" /></button></div>
-            <div className="flex-1 overflow-y-auto p-5"><FilterPanel params={params} update={update} categories={categories} clearAll={clearAll} hasFilters={hasFilters} /></div>
-            <div className="border-t border-slate-100 p-4"><Button full onClick={() => setFiltersOpen(false)}>Show {pagination ? plural(pagination.total, 'result') : 'results'}</Button></div>
-          </div>
-        </div>
+        <Overlay label="Filters" side="right" onClose={() => setFiltersOpen(false)}>
+          <div className="flex items-center justify-between border-b border-slate-100 p-4"><span className="font-semibold">Filter products</span>
+            <button onClick={() => setFiltersOpen(false)} aria-label="Close filters" className="rounded-lg p-2 hover:bg-slate-100"><X className="h-5 w-5" /></button></div>
+          <div className="flex-1 overflow-y-auto p-5"><FilterPanel params={params} update={update} categories={categories} clearAll={clearAll} hasFilters={hasFilters} /></div>
+          <div className="border-t border-slate-100 p-4"><Button full onClick={() => setFiltersOpen(false)}>Show {pagination ? plural(pagination.total, 'result') : 'results'}</Button></div>
+        </Overlay>
       )}
     </div>
   );

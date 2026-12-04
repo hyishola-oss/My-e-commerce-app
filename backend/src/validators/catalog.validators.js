@@ -81,3 +81,14 @@ export const listCategoriesQuery = z.object({
   flat: boolish.default('false'),
   includeInactive: boolish.default('false'),
 });
+
+// ---------- reviews ----------
+export const reviewSchema = z.object({
+  rating: z.number().int('Choose 1 to 5 stars').min(1, 'Choose 1 to 5 stars').max(5, 'Choose 1 to 5 stars'),
+  title: z.string().trim().max(100).nullable().optional(),
+  comment: z.string().trim().max(2000).nullable().optional(),
+});
+export const reviewListQuery = z.object({
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  limit: z.coerce.number().int().min(1).max(20).default(10),
+});

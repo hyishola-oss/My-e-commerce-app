@@ -1,10 +1,11 @@
 import { Check, RotateCcw, ShieldCheck, ShoppingCart, Truck } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import { ErrorBox, PageSpinner } from '../components/ui/Feedback';
 import QuantitySelector from '../components/ui/QuantitySelector';
 import { ProductGrid } from '../components/product/ProductCard';
+import ReviewsSection from '../components/product/ReviewsSection';
 import { PriceTag, ProductImage, RatingStars, StockBadge, WishlistButton } from '../components/product/parts';
 import { FREE_DELIVERY_FROM } from '../config/site';
 import { useApi } from '../hooks/useApi';
@@ -18,6 +19,7 @@ import NotFound from './NotFound';
 export default function ProductDetails() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const addToCart = useCartStore((s) => s.add);
   const { data, loading, error, reload } = useApi(() => productService.get(slug), [slug]);
   const product = data?.product;
@@ -27,6 +29,10 @@ export default function ProductDetails() {
   const [busy, setBusy] = useState(false);
   useEffect(() => { setSelected(0); setQuantity(1); }, [slug]);
   useDocumentTitle(product?.name);
+  // A link like /product/abc#reviews should land on the reviews once the page has loaded.
+  useEffect(() => {
+    if (product && location.hash === '#reviews') document.getElementById('reviews')?.scrollIntoView?.({ behavior: 'smooth' });
+  }, [product?.id, location.hash]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading && !product) return <PageSpinner />;
   if (error?.status === 404) return <NotFound title="Product not found" text="This product may have been removed or is no longer available." />;
@@ -83,7 +89,7 @@ export default function ProductDetails() {
           <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">{product.name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             {product.reviewCount > 0
-              ? <RatingStars rating={product.avgRating} count={product.reviewCount} size="h-5 w-5" showNumber />
+              ? <a href="#reviews" className="rounded hover:opacity-80"><RatingStars rating={product.avgRating} count={product.reviewCount} size="h-5 w-5" showNumber /></a>
               : <span className="text-sm text-slate-500">No reviews yet</span>}
             <span className="text-slate-300">|</span><StockBadge product={product} />
           </div>
@@ -119,6 +125,8 @@ export default function ProductDetails() {
           </dl>
         </section>
       )}
+
+      <ReviewsSection product={product} onChanged={reload} />
 
       {product.related?.length > 0 && (
         <section className="mt-16">

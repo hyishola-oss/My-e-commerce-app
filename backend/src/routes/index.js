@@ -9,11 +9,13 @@ import newsletterRoutes from './newsletter.routes.js';
 import orderRoutes from './order.routes.js';
 import paymentRoutes from './payment.routes.js';
 import productRoutes from './product.routes.js';
+import reviewRoutes from './review.routes.js';
 import wishlistRoutes from './wishlist.routes.js';
 
 const router = Router();
 
 router.use('/auth', authRoutes);
+router.use('/products/:id/reviews', reviewRoutes);
 router.use('/products', productRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/cart', cartRoutes);
