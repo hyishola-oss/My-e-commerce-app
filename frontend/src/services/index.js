@@ -37,7 +37,17 @@ export const wishlistService = {
 };
 
 export const deliveryService = { states: () => unwrap(api.get('/delivery/states')) };
-export const newsletterService = { subscribe: (email) => unwrap(api.post('/newsletter/subscribe', { email })) };
+export const newsletterService = {
+  subscribe: (email) => unwrap(api.post('/newsletter/subscribe', { email })),
+  unsubscribe: (email, token) => unwrap(api.post('/newsletter/unsubscribe', { email, token })),
+};
+export const contactService = { send: (body) => unwrap(api.post('/contact', body)) };
+export const notificationService = {
+  list: (params) => unwrap(api.get('/notifications', { params })),
+  markRead: (id) => unwrap(api.post(`/notifications/${id}/read`)),
+  markAllRead: () => unwrap(api.post('/notifications/read-all')),
+  remove: (id) => unwrap(api.delete(`/notifications/${id}`)),
+};
 
 export const orderService = {
   create: (body) => unwrap(api.post('/orders', body)),

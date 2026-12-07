@@ -1,6 +1,7 @@
-import { Heart, LayoutDashboard, LogOut, MapPin, Package, UserCog } from 'lucide-react';
+import { Bell, Heart, LayoutDashboard, LogOut, MapPin, Package, UserCog } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
+import { useNotificationStore } from '../../store/notificationStore';
 import { toast } from '../../store/toastStore';
 
 const link = ({ isActive }) =>
@@ -10,6 +11,7 @@ export default function AccountLayout() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
+  const unread = useNotificationStore((s) => s.unreadCount);
 
   return (
     <div className="container-page py-8 sm:py-10">
@@ -20,6 +22,7 @@ export default function AccountLayout() {
           <NavLink to="/account" end className={link}><LayoutDashboard className="h-4 w-4" />Overview</NavLink>
           <NavLink to="/account/orders" className={link}><Package className="h-4 w-4" />Orders</NavLink>
           <NavLink to="/account/addresses" className={link}><MapPin className="h-4 w-4" />Addresses</NavLink>
+          <NavLink to="/account/notifications" className={link}><Bell className="h-4 w-4" />Notifications{unread > 0 && <span className="ml-auto rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">{unread}</span>}</NavLink>
           <NavLink to="/account/profile" className={link}><UserCog className="h-4 w-4" />Profile &amp; security</NavLink>
           <NavLink to="/wishlist" className={link}><Heart className="h-4 w-4" />Wishlist</NavLink>
           <button onClick={async () => { await logout(); toast.info('You have been logged out'); navigate('/'); }}

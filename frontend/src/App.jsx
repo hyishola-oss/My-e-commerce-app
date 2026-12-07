@@ -24,6 +24,8 @@ const Overview = lazy(() => import('./pages/account/Overview'));
 const Orders = lazy(() => import('./pages/account/Orders'));
 const OrderDetail = lazy(() => import('./pages/account/OrderDetail'));
 const OrderTrack = lazy(() => import('./pages/account/OrderDetail').then((m) => ({ default: m.OrderTrack })));
+const Notifications = lazy(() => import('./pages/account/Notifications'));
+const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
 const Addresses = lazy(() => import('./pages/account/Addresses'));
 const Profile = lazy(() => import('./pages/account/Profile'));
 const About = lazy(() => import('./pages/Static').then((m) => ({ default: m.About })));
@@ -53,6 +55,7 @@ export default function App() {
               <Route path="orders" element={<Orders />} />
               <Route path="orders/track/:reference" element={<OrderTrack />} />
               <Route path="orders/:id" element={<OrderDetail />} />
+              <Route path="notifications" element={<Notifications />} />
               <Route path="addresses" element={<Addresses />} />
               <Route path="profile" element={<Profile />} />
             </Route>
@@ -60,6 +63,7 @@ export default function App() {
             <Route path="register" element={<GuestRoute><Register /></GuestRoute>} />
             <Route path="forgot-password" element={<Forgot />} />
             <Route path="reset-password" element={<Reset />} />
+            <Route path="unsubscribe" element={<Unsubscribe />} />
             <Route path="about" element={<About />} />
             <Route path="contact" element={<Contact />} />
             <Route path="policies/:slug" element={<Policy />} />

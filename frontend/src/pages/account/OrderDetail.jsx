@@ -1,12 +1,12 @@
 import { ArrowLeft, CreditCard, MapPin, Star } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { OrderTimeline, PaymentBadge, StatusBadge } from '../../components/order/OrderParts';
 import { ProductImage } from '../../components/product/parts';
 import Button from '../../components/ui/Button';
 import { Alert, ErrorBox, PageSpinner } from '../../components/ui/Feedback';
 import { useApi } from '../../hooks/useApi';
-import { useDocumentTitle } from '../../hooks/misc';
+import { unstickAfter, useDocumentTitle, useResetOnPageShow } from '../../hooks/misc';
 import { formatDate, formatNaira } from '../../lib/format';
 import { redirectExternal } from '../../lib/navigate';
 import { orderService, paymentService } from '../../services';
@@ -30,6 +30,8 @@ export default function OrderDetail() {
   const { data, loading, error, reload } = useApi(() => orderService.get(id), [id]);
   const [busy, setBusy] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const unstick = useCallback(() => setBusy(false), []);
+  useResetOnPageShow(unstick);
   const order = data?.order;
   useDocumentTitle(order ? `Order ${order.reference}` : 'Order');
 
@@ -42,7 +44,7 @@ export default function OrderDetail() {
   const unpaid = order.status === 'pending_payment' && order.paymentStatus !== 'success';
   const payNow = async () => {
     setBusy(true);
-    try { const p = await paymentService.initialize(order.id); redirectExternal(p.authorizationUrl); }
+    try { const p = await paymentService.initialize(order.id); redirectExternal(p.authorizationUrl); unstickAfter(unstick); }
     catch (err) { toast.error(err.message); setBusy(false); }
   };
   const cancel = async () => {

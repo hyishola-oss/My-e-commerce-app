@@ -4,7 +4,7 @@ import { AppError } from '../utils/AppError.js';
 import { logger } from '../utils/logger.js';
 import { fromMinor, toMinor } from '../utils/money.js';
 import { randomSuffix } from '../utils/slugify.js';
-import { notifyOrderPaid } from './notification.service.js';
+import { notifyOrderPaid, notifyRefundNeeded } from './notification.service.js';
 import * as paystack from './paystack.service.js';
 
 const frontendUrl = env.allowedOrigins[0];
@@ -126,6 +126,7 @@ export async function processTransaction(reference) {
 
     if (result.needs_refund) {
       logger.error('PAID_FOR_CANCELLED_ORDER: refund needed', { reference, orderId: payment.order_id });
+      await notifyRefundNeeded(payment.order_id);
       return { status: 'needs_review', order_id: payment.order_id };
     }
     if (result.oversold?.length) {

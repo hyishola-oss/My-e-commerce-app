@@ -103,3 +103,26 @@ describe('checkout form rules', () => {
     expect(Object.keys(validateCustomer({ name: '', email: 'nope', phone: '1' })).sort()).toEqual(['email', 'name', 'phone']);
   });
 });
+
+import { timeAgo } from '../src/lib/format';
+import { validateContact } from '../src/pages/Static';
+
+describe('relative time', () => {
+  const ago = (ms) => new Date(Date.now() - ms).toISOString();
+  it('describes recent times in plain words', () => {
+    expect(timeAgo(ago(5_000))).toBe('just now');
+    expect(timeAgo(ago(5 * 60_000))).toBe('5 min ago');
+    expect(timeAgo(ago(3 * 3_600_000))).toBe('3 h ago');
+    expect(timeAgo(ago(2 * 86_400_000))).toBe('2 days ago');
+    expect(timeAgo(ago(86_400_000))).toBe('1 day ago');
+  });
+  it('falls back to a date after a week', () => expect(timeAgo(ago(30 * 86_400_000))).toMatch(/\d{4}/));
+});
+
+describe('contact form rules', () => {
+  const ok = { name: 'Ada Obi', email: 'ada@example.com', message: 'Where is my order please?' };
+  it('accepts a good message', () => expect(validateContact(ok)).toEqual({}));
+  it('flags each problem', () => {
+    expect(Object.keys(validateContact({ name: '', email: 'x', message: 'hi' })).sort()).toEqual(['email', 'message', 'name']);
+  });
+});

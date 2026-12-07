@@ -5,6 +5,7 @@ import { logger } from '../utils/logger.js';
 import { fromMinor, toMinor } from '../utils/money.js';
 import { withUserLock } from '../utils/userLock.js';
 import { COUPON_MESSAGES, getCart } from './cart.service.js';
+import { notifyOrderPlaced, notifyOrderStatus } from './notification.service.js';
 
 // user_id, stock_deducted, coupon_id are deliberately NOT exposed to the client.
 const ORDER_COLUMNS =
@@ -201,6 +202,7 @@ export async function createOrder(user, input) {
     }
 
     await supersedeStaleOrders(user.id, data.id);
+    await notifyOrderPlaced(data.id);
     return { order: await getOrder(user.id, data.id), reused: false };
   });
 }
@@ -221,5 +223,6 @@ export async function cancelOrder(userId, id) {
     }
     throw rpcError;
   }
+  await notifyOrderStatus(id, 'cancelled');
   return getOrder(userId, id);
 }

@@ -22,6 +22,12 @@ const schema = z.object({
   PAYSTACK_BASE_URL: z.string().url().default('https://api.paystack.co'),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
+  RESEND_BASE_URL: z.string().url().default('https://api.resend.com'),
+  SHOP_NAME: z.string().default('ShopHub'),
+  // Where messages from the Contact page are delivered (your support inbox).
+  CONTACT_EMAIL: z.string().email().optional(),
+  // Optional: a discount code emailed to every NEW newsletter subscriber, e.g. WELCOME10.
+  WELCOME_COUPON_CODE: z.string().trim().toUpperCase().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

@@ -2,6 +2,7 @@ import { env } from '../config/env.js';
 import { createAnonClient, supabaseAdmin } from '../config/supabase.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { notifyWelcome } from '../services/notification.service.js';
 import { ok } from '../utils/response.js';
 
 const PROFILE_COLUMNS = 'id, email, full_name, phone, avatar_url, role, is_active, created_at';
@@ -19,7 +20,7 @@ export const register = asyncHandler(async (req, res) => {
   const { fullName, email, password, phone } = req.valid.body;
 
   // The signup trigger in the database creates the profile, cart and wishlist.
-  const { error } = await createAnonClient().auth.signUp({
+  const { data, error } = await createAnonClient().auth.signUp({
     email,
     password,
     options: {
@@ -34,6 +35,12 @@ export const register = asyncHandler(async (req, res) => {
     }
     if (error.status && error.status < 500) throw AppError.badRequest(error.message, 'SIGNUP_FAILED');
     throw error;
+  }
+
+  // Supabase returns an empty identities list when the email already had an account.
+  // Only brand-new accounts get a welcome message (otherwise we'd be emailing existing users).
+  if (data?.user?.identities?.length > 0) {
+    await notifyWelcome({ id: data.user.id, email: data.user.email ?? email, fullName });
   }
 
   // Same response whether or not the email already exists (prevents account enumeration).

@@ -1,12 +1,12 @@
 import { Check, Lock, MapPin, Tag } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import AddressForm, { EMPTY_ADDRESS } from '../components/forms/AddressForm';
 import OrderSummaryCard from '../components/order/OrderSummaryCard';
 import Button from '../components/ui/Button';
 import { Alert, PageSpinner } from '../components/ui/Feedback';
 import Input from '../components/ui/Input';
-import { useDocumentTitle } from '../hooks/misc';
+import { unstickAfter, useDocumentTitle, useResetOnPageShow } from '../hooks/misc';
 import { formatNaira } from '../lib/format';
 import { redirectExternal } from '../lib/navigate';
 import { addressService, orderService, paymentService } from '../services';
@@ -62,6 +62,9 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [applying, setApplying] = useState(false);
   const [problem, setProblem] = useState(null);
+
+  const unstick = useCallback(() => setBusy(false), []);
+  useResetOnPageShow(unstick);
 
   useEffect(() => {
     addressService.list().then(({ addresses: list }) => {
@@ -123,7 +126,9 @@ export default function Checkout() {
       const { order } = await orderService.create(body);
       const payment = await paymentService.initialize(order.id);
       redirectExternal(payment.authorizationUrl);
-      // We deliberately stay in the "busy" state: the browser is about to leave for Paystack.
+      // We stay "busy" because the browser is about to leave for Paystack. If the person comes back
+      // (Back button), pageshow or this timer lets them try again instead of staring at a spinner.
+      unstickAfter(unstick);
     } catch (err) {
       setBusy(false);
       if (err.code === 'CART_HAS_ISSUES') {

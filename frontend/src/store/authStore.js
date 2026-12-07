@@ -3,6 +3,7 @@ import { clearTokens, getTokens, hasSession, setTokens } from '../lib/tokens';
 import { setSessionExpiredHandler } from '../lib/api';
 import { authService } from '../services';
 import { useCartStore } from './cartStore';
+import { useNotificationStore } from './notificationStore';
 import { useWishlistStore } from './wishlistStore';
 
 export const useAuthStore = create((set, get) => ({
@@ -50,6 +51,7 @@ export const useAuthStore = create((set, get) => ({
     set({ user: null, status: 'guest' });
     useCartStore.getState().reset();
     useWishlistStore.getState().reset();
+    useNotificationStore.getState().reset();
   },
 
   updateProfile: async (changes) => {

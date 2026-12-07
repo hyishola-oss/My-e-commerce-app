@@ -1,8 +1,12 @@
-import { Heart, Mail, MapPin, Phone, ShieldCheck, Truck } from 'lucide-react';
+import { CheckCircle2, Heart, Mail, MapPin, Phone, ShieldCheck, Truck } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import Button, { buttonClasses } from '../components/ui/Button';
+import Button from '../components/ui/Button';
+import { Alert } from '../components/ui/Feedback';
+import Input from '../components/ui/Input';
 import { SITE } from '../config/site';
 import { useDocumentTitle } from '../hooks/misc';
+import { contactService } from '../services';
 import NotFound from './NotFound';
 
 export function About() {
@@ -37,30 +41,85 @@ export function About() {
 
 export function Contact() {
   useDocumentTitle('Contact us');
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
+  const [touched, setTouched] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState(null);
+  const errors = validateContact(form);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }));
+  const show = (k) => (touched[k] ? errors[k] : undefined);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setTouched({ name: true, email: true, message: true });
+    if (Object.keys(errors).length) return;
+    setBusy(true); setError(null);
+    try {
+      await contactService.send({ name: form.name.trim(), email: form.email.trim(), ...(form.subject.trim() ? { subject: form.subject.trim() } : {}), message: form.message.trim(), website: form.website });
+      setSent(true);
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  };
+
   const rows = [
     { icon: Phone, label: 'Phone', value: SITE.phone, href: `tel:${SITE.phone.replace(/\s/g, '')}` },
     { icon: Mail, label: 'Email', value: SITE.email, href: `mailto:${SITE.email}` },
     { icon: MapPin, label: 'Address', value: SITE.address },
   ];
   return (
-    <div className="container-page max-w-4xl py-10 sm:py-14">
+    <div className="container-page max-w-5xl py-10 sm:py-14">
       <h1 className="text-3xl font-bold">Contact us</h1>
       <p className="mt-2 text-slate-500">Questions about an order or a product? We're happy to help. Opening hours: {SITE.hours}.</p>
-      <div className="mt-8 grid gap-5 sm:grid-cols-3">
-        {rows.map(({ icon: Icon, label, value, href }) => (
-          <div key={label} className="card p-6">
-            <span className="inline-flex rounded-xl bg-brand-50 p-3 text-brand-700"><Icon className="h-5 w-5" /></span>
-            <p className="mt-4 text-sm font-semibold text-slate-500">{label}</p>
-            {href ? <a href={href} className="mt-1 block break-words font-medium hover:text-brand-700">{value}</a> : <p className="mt-1 font-medium">{value}</p>}
-          </div>
-        ))}
-      </div>
-      <div className="card mt-8 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
-        <div><h2 className="font-semibold">Need help with an order?</h2><p className="text-sm text-slate-500">Include your order reference (starts with ORD-) so we can find it quickly.</p></div>
-        <a href={`mailto:${SITE.email}?subject=Order%20enquiry`} className={buttonClasses()}>Email us</a>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
+        <section className="card p-5 sm:p-7">
+          {sent ? (
+            <div className="py-6 text-center"><span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600"><CheckCircle2 className="h-8 w-8" /></span>
+              <h2 className="mt-4 text-xl font-bold">Message sent</h2><p className="mt-1 text-slate-600">Thank you! We received your message and will reply to {form.email} soon.</p></div>
+          ) : (
+            <form onSubmit={submit} className="space-y-4" noValidate>
+              <h2 className="text-lg font-bold">Send us a message</h2>
+              {error && <Alert type="error">{error}</Alert>}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input label="Your name" autoComplete="name" value={form.name} onChange={set('name')} onBlur={blur('name')} error={show('name')} />
+                <Input label="Email address" type="email" autoComplete="email" value={form.email} onChange={set('email')} onBlur={blur('email')} error={show('email')} />
+              </div>
+              <Input label="Subject (optional)" maxLength={150} value={form.subject} onChange={set('subject')} />
+              <div>
+                <label htmlFor="contact-message" className="mb-1.5 block text-sm font-medium text-slate-700">Message</label>
+                <textarea id="contact-message" rows={6} maxLength={3000} value={form.message} onChange={set('message')} onBlur={blur('message')} aria-invalid={Boolean(show('message'))}
+                  className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 ${show('message') ? 'border-red-400' : 'border-slate-300'}`} />
+                {show('message') && <p role="alert" className="mt-1 text-xs text-red-600">{show('message')}</p>}
+              </div>
+              {/* Honeypot: people never see this field, but spam robots fill it in, and we then ignore their message. */}
+              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                <label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></label>
+              </div>
+              <Button type="submit" size="lg" loading={busy}>Send message</Button>
+            </form>
+          )}
+        </section>
+        <div className="space-y-4">
+          {rows.map(({ icon: Icon, label, value, href }) => (
+            <div key={label} className="card flex items-start gap-4 p-5">
+              <span className="rounded-xl bg-brand-50 p-3 text-brand-700"><Icon className="h-5 w-5" /></span>
+              <div className="min-w-0"><p className="text-sm font-semibold text-slate-500">{label}</p>
+                {href ? <a href={href} className="mt-0.5 block break-words font-medium hover:text-brand-700">{value}</a> : <p className="mt-0.5 font-medium">{value}</p>}</div>
+            </div>
+          ))}
+          <p className="px-1 text-sm text-slate-500">Include your order reference (it starts with ORD-) so we can find your order quickly.</p>
+        </div>
       </div>
     </div>
   );
+}
+
+export function validateContact(f) {
+  const e = {};
+  if (f.name.trim().length < 2) e.name = 'Enter your name';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) e.email = 'Enter a valid email address';
+  if (f.message.trim().length < 10) e.message = 'Please write a little more (at least 10 characters)';
+  return e;
 }
 
 const POLICIES = {

@@ -24,7 +24,7 @@ export default function Newsletter({ dark = false }) {
     }
   };
 
-  if (done) return <p className={`text-sm font-medium ${dark ? 'text-brand-200' : 'text-brand-700'}`}>Thanks for subscribing! Watch your inbox for offers.</p>;
+  if (done) return <p className={`text-sm font-medium ${dark ? 'text-brand-200' : 'text-brand-700'}`}>Thanks for subscribing! If you are new here, your welcome email is on its way.</p>;
   return (
     <form onSubmit={submit} className="flex w-full max-w-md flex-col gap-2 sm:flex-row">
       <label htmlFor={dark ? 'nl-footer' : 'nl-home'} className="sr-only">Newsletter email address</label>
