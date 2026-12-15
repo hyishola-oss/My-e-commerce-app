@@ -8,12 +8,12 @@ import { COUPON_MESSAGES, getCart } from './cart.service.js';
 import { notifyOrderPlaced, notifyOrderStatus } from './notification.service.js';
 
 // user_id, stock_deducted, coupon_id are deliberately NOT exposed to the client.
-const ORDER_COLUMNS =
+export const ORDER_COLUMNS =
   'id, reference, status, payment_status, customer_name, email, phone, delivery_address, delivery_state, ' +
   'delivery_city, postal_code, delivery_instructions, subtotal, delivery_fee, discount_amount, total_amount, ' +
   'coupon_code, carrier, tracking_number, estimated_delivery, cancelled_reason, paid_at, created_at';
 
-const DETAIL_SELECT =
+export const DETAIL_SELECT =
   `${ORDER_COLUMNS}, items:order_items(id, product_id, product_name, product_image, unit_price, quantity, line_total), ` +
   'history:order_status_history(status, note, created_at), ' +
   'payments(reference, status, channel, amount, paid_at, created_at)';
@@ -49,7 +49,7 @@ export function buildTimeline(status, history) {
   };
 }
 
-function shapeOrder(row) {
+export function shapeOrder(row) {
   const { items = [], history = [], payments = [], ...order } = row;
   return {
     ...order,

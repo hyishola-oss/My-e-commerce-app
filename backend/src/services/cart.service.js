@@ -11,6 +11,8 @@ export const COUPON_MESSAGES = {
   COUPON_EXPIRED: 'This coupon has expired',
   COUPON_USAGE_LIMIT: 'This coupon has reached its usage limit',
   COUPON_MIN_PURCHASE: 'Your order does not meet the minimum amount for this coupon',
+  COUPON_FIRST_ORDER_ONLY: 'This code is only valid on your first order',
+  COUPON_ALREADY_USED: 'You have already used this code',
 };
 
 const CART_ITEM_COLUMNS =
@@ -70,7 +72,7 @@ export async function getCart(userId, { couponCode, state } = {}) {
   if (couponCode && items.length > 0) {
     const code = couponCode.trim().toUpperCase();
     const { data: rows, error: couponError } = await supabaseAdmin.rpc('validate_coupon', {
-      p_code: code, p_subtotal: fromMinor(subtotalMinor),
+      p_code: code, p_subtotal: fromMinor(subtotalMinor), p_user_id: userId,
     });
     if (couponError) {
       const message = COUPON_MESSAGES[couponError.message];

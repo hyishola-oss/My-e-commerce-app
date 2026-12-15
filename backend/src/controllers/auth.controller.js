@@ -56,6 +56,7 @@ export const login = asyncHandler(async (req, res) => {
     if (error.code === 'email_not_confirmed') {
       throw AppError.forbidden('Please verify your email address before logging in', 'EMAIL_NOT_VERIFIED');
     }
+    if (error.code === 'user_banned') throw AppError.forbidden('This account has been deactivated', 'ACCOUNT_DISABLED');
     if (error.status && error.status >= 500) throw error;
     // Deliberately vague: don't reveal whether the email exists.
     throw AppError.unauthorized('Invalid email or password', 'INVALID_CREDENTIALS');

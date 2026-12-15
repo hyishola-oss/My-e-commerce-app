@@ -112,6 +112,15 @@ export function refundNeededEmail(order) {
   };
 }
 
+export function refundIssuedEmail(order) {
+  return {
+    subject: `Your refund for order ${order.reference}`,
+    html: layout({ preheader: 'Your refund has been issued', title: 'Your refund has been issued',
+      body: p(`We have issued a refund of <b>${naira(order.total_amount)}</b> for order <b>${esc(order.reference)}</b>. Depending on your bank it can take a few working days to show in your account.`) }),
+    text: `We have issued a refund of ${naira(order.total_amount)} for order ${order.reference}. It can take a few working days to show in your account.`,
+  };
+}
+
 export function newsletterEmail({ code, unsubscribeUrl }) {
   return {
     subject: code ? `Welcome! Here is your ${shop} discount code` : `You're subscribed to ${shop} updates`,

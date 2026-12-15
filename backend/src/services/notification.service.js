@@ -66,3 +66,11 @@ export const notifyRefundNeeded = safe(async (orderId) => {
     message: `Order ${order.reference} had already been cancelled when your payment arrived. You will be refunded.`, data: orderData(order) });
   sendEmailInBackground({ to: order.email, ...templates.refundNeededEmail(order) });
 });
+
+export const notifyRefundIssued = safe(async (orderId) => {
+  const order = await loadOrder(orderId);
+  if (!order) return;
+  await createNotification(order.user_id, { type: 'payment_refunded', title: 'Refund issued',
+    message: `We refunded ${templates.naira(order.total_amount)} for order ${order.reference}.`, data: orderData(order) });
+  sendEmailInBackground({ to: order.email, ...templates.refundIssuedEmail(order) });
+});

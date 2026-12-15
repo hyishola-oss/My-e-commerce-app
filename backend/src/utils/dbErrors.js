@@ -6,6 +6,7 @@ export function mapDbError(error) {
   const text = `${error?.message ?? ''} ${error?.details ?? ''}`;
   switch (error?.code) {
     case '23505': // unique_violation
+      if (text.includes('coupons_code')) return AppError.conflict('A coupon with that code already exists', 'COUPON_CODE_TAKEN');
       if (text.includes('slug')) return AppError.conflict('That slug is already in use', 'SLUG_TAKEN');
       if (text.includes('sku')) return AppError.conflict('That SKU is already in use', 'SKU_TAKEN');
       return AppError.conflict('A record with those details already exists');

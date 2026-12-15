@@ -1,6 +1,6 @@
 // The API speaks camelCase in AND out. The database speaks snake_case. We convert
 // at this one boundary so controllers can return raw DB rows.
-const PASSTHROUGH = new Set(['specifications', 'data', 'raw_response', 'rawResponse']);
+const PASSTHROUGH = new Set(['specifications', 'data', 'raw_response', 'rawResponse', 'orders_by_status']);
 const toCamel = (key) => key.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
 
 export function camelize(value) {
