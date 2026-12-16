@@ -57,8 +57,12 @@ export async function updateStatus(adminId, id, { status, note }) {
     if (FLOW.indexOf(status) <= FLOW.indexOf(order.status)) {
       throw AppError.conflict(`Orders can only move forward. This one is already "${order.status}".`, 'INVALID_TRANSITION');
     }
-    const { error } = await supabaseAdmin.from('orders').update({ status }).eq('id', id);
+    // Only update if the order is STILL in the state we just read: if the customer cancelled in
+    // the meantime, this matches nothing instead of bringing a cancelled order back to life.
+    const { data: moved, error } = await supabaseAdmin.from('orders').update({ status })
+      .eq('id', id).eq('status', order.status).select('id');
     if (error) throw error;
+    if (!moved?.length) throw AppError.conflict('This order was changed by someone else. Reload and try again.', 'ORDER_CHANGED');
   }
   // A database trigger already wrote the history row; attach who did it and why.
   const { data: row } = await supabaseAdmin.from('order_status_history').select('id')

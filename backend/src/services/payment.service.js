@@ -72,9 +72,9 @@ export async function initializePayment(user, orderId) {
 async function markFailed(payment, tx, note) {
   await supabaseAdmin.from('payments')
     .update({ status: 'failed', gateway_response: note ?? tx.gateway_response ?? 'Payment failed', channel: tx.channel ?? null, raw_response: tx })
-    .eq('id', payment.id).neq('status', 'success');
+    .eq('id', payment.id).not('status', 'in', '(success,refunded)');
   await supabaseAdmin.from('orders')
-    .update({ payment_status: 'failed' }).eq('id', payment.order_id).neq('payment_status', 'success');
+    .update({ payment_status: 'failed' }).eq('id', payment.order_id).not('payment_status', 'in', '(success,refunded)');
 }
 
 export async function processTransaction(reference) {
@@ -85,6 +85,8 @@ export async function processTransaction(reference) {
   if (error) throw error;
   if (!payment) return { status: 'unknown_reference' };
   if (payment.status === 'success') return { status: 'success', order_id: payment.order_id, already_processed: true };
+  // A refund is final: never re-verify it, or a repeated confirmation could undo the refund record.
+  if (payment.status === 'refunded') return { status: 'refunded', order_id: payment.order_id, already_processed: true };
 
   // Never trust the browser or the webhook body about money: ask Paystack's server.
   const tx = await paystack.verifyTransaction(reference);

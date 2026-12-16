@@ -19,7 +19,7 @@ Requires Node 20 or newer (`node -v`).
 
 1. Create a Supabase project, open SQL Editor, and run these files IN ORDER:
    `supabase/migrations/20261124000001_schema.sql`, `...02_functions_triggers.sql`,
-   `...03_rls_policies.sql`, `...04_storage.sql`, `...05_api_grants.sql`, then `supabase/seed.sql`.
+   `...03_rls_policies.sql`, `...04_storage.sql`, `...05_api_grants.sql`, `...06_coupon_rules.sql`, `...07_review_fixes.sql`, then `supabase/seed.sql`.
 2. In Supabase: Project Settings > API, copy the Project URL, anon key and service_role key.
    The URL is just `https://xxxx.supabase.co` (no `/rest/v1/` on the end).
 3. In Git Bash:

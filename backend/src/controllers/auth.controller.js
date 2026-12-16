@@ -85,6 +85,18 @@ export const logout = asyncHandler(async (req, res) => {
   ok(res, { message: 'Logged out' });
 });
 
+// The token was already verified by Supabase (requireAuth). Here we only read its "amr" claim:
+// the list of ways the session was created ("password", "otp", "recovery"...).
+function isResetSession(token) {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+    const methods = (payload.amr ?? []).map((a) => (typeof a === 'string' ? a : a.method));
+    return !methods.includes('password') && (methods.includes('recovery') || methods.includes('otp'));
+  } catch {
+    return false;
+  }
+}
+
 // POST /api/auth/forgot-password
 export const forgotPassword = asyncHandler(async (req, res) => {
   await createAnonClient().auth.resetPasswordForEmail(req.valid.body.email, {
@@ -98,6 +110,12 @@ export const forgotPassword = asyncHandler(async (req, res) => {
 // The reset link signs the user in with a short-lived recovery token; the frontend
 // sends that token as the Bearer token here along with the new password.
 export const resetPassword = asyncHandler(async (req, res) => {
+  // Without this check ANY logged-in session could set a new password here and skip the
+  // "current password" question of change-password. A session created by the e-mailed reset
+  // link is not a password login, so a session that came from a password login is refused.
+  if (!isResetSession(req.user.token)) {
+    throw AppError.forbidden('Please use the link in your password reset email.', 'NOT_A_RESET_SESSION');
+  }
   const { error } = await supabaseAdmin.auth.admin.updateUserById(req.user.id, {
     password: req.valid.body.password,
   });

@@ -56,6 +56,7 @@ export default function CheckoutVerify() {
     pending: { icon: Clock, tone: 'text-amber-600 bg-amber-50', title: 'Waiting for your payment' },
     failed: { icon: XCircle, tone: 'text-red-600 bg-red-50', title: 'Payment not completed' },
     needs_review: { icon: Info, tone: 'text-sky-600 bg-sky-50', title: 'Payment received' },
+    refunded: { icon: Info, tone: 'text-sky-600 bg-sky-50', title: 'Payment refunded' },
   }[status];
   const Icon = view.icon;
 
@@ -75,7 +76,7 @@ export default function CheckoutVerify() {
           {status === 'success' && <><Button to={`/account/orders/${order.id}`}>Track my order</Button><Button to="/shop" variant="secondary">Continue shopping</Button></>}
           {status === 'pending' && <><Button onClick={check} loading={checking}>Check again</Button><Button to={`/account/orders/${order.id}`} variant="secondary">View order</Button></>}
           {status === 'failed' && <><Button to={`/account/orders/${order.id}`}>Try paying again</Button><Button to="/cart" variant="secondary">Back to cart</Button></>}
-          {status === 'needs_review' && <Button to="/contact">Contact support</Button>}
+          {(status === 'needs_review' || status === 'refunded') && <Button to="/contact">Contact support</Button>}
         </div>
         {status === 'success' && <p className="mt-5 text-xs text-slate-400">You can follow every step of your delivery from the order page.</p>}
       </div>

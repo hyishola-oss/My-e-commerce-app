@@ -21,6 +21,7 @@ export const verify = asyncHandler(async (req, res) => {
     pending: 'We have not received your payment yet.',
     failed: 'The payment did not go through. You can try again.',
     needs_review: 'Your payment was received, but this order had already been cancelled. Our team will refund you.',
+    refunded: 'This payment has already been refunded to you.',
   };
   const message = result.duplicate_charge
     ? 'Your order is paid. We noticed you were charged twice, and the extra payment will be refunded.'

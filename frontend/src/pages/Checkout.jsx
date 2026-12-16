@@ -62,6 +62,7 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [applying, setApplying] = useState(false);
   const [problem, setProblem] = useState(null);
+  const [addressSaved, setAddressSaved] = useState(false); // so retrying a failed payment doesn't save the address again
 
   const unstick = useCallback(() => setBusy(false), []);
   useResetOnPageShow(unstick);
@@ -97,7 +98,7 @@ export default function Checkout() {
   };
 
   const useSaved = () => { if (chosen) goStep3(chosen); };
-  const useNew = (values) => { setNewAddress(values); goStep3(values); };
+  const useNew = (values) => { setNewAddress(values); setAddressSaved(false); goStep3(values); };
 
   const onApply = async (e) => {
     e.preventDefault();
@@ -114,9 +115,10 @@ export default function Checkout() {
     setBusy(true); setProblem(null);
     try {
       let address = chosen;
-      if (mode === 'new' && saveForLater) {
+      if (mode === 'new' && saveForLater && !addressSaved) {
         // Saving the address is a convenience; if it fails the order should still go through.
-        await addressService.create({ ...newAddress, recipientName: customer.name.trim(), phone: customer.phone, label: newAddress.label || 'Home' }).catch(() => {});
+        await addressService.create({ ...newAddress, recipientName: customer.name.trim(), phone: customer.phone, label: newAddress.label || 'Home' })
+          .then(() => setAddressSaved(true)).catch(() => {});
       }
       const body = {
         customerName: customer.name.trim(), email: customer.email.trim(), phone: customer.phone,

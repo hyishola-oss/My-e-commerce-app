@@ -95,6 +95,6 @@ from public.products p
 cross join generate_series(1, 3) as n;
 
 -- ---------- Coupons ----------
-insert into public.coupons (code, description, discount_type, discount_value, min_purchase, max_discount, usage_limit, expires_at) values
-  ('WELCOME10', '10% off your order (max NGN 10,000)', 'percentage', 10,   20000, 10000, 1000, now() + interval '1 year'),
-  ('SAVE5000',  'NGN 5,000 off orders above NGN 50,000', 'fixed',    5000, 50000, null,  500,  now() + interval '6 months');
+insert into public.coupons (code, description, discount_type, discount_value, min_purchase, max_discount, usage_limit, expires_at, first_order_only) values
+  ('WELCOME10', '10% off your first order (max NGN 10,000)', 'percentage', 10,   20000, 10000, 1000, now() + interval '1 year', true),
+  ('SAVE5000',  'NGN 5,000 off orders above NGN 50,000', 'fixed',    5000, 50000, null,  500,  now() + interval '6 months', false);
